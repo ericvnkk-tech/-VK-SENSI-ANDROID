@@ -23,26 +23,28 @@ jobs:
 
       - name: Preparar Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: 11076708
+          packages: |
+            platforms;android-34
+            build-tools;34.0.0
+          accept-android-sdk-licenses: true
 
       - name: Instalar Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
-      - name: Extrair projeto Android
+      - name: Extrair projeto
         run: |
           ZIP=$(find . -maxdepth 1 -name '*.zip' | head -n 1)
-          if [ -z "$ZIP" ]; then
-            echo "Arquivo ZIP não encontrado"
-            exit 1
-          fi
           mkdir android-project
           unzip -q "$ZIP" -d android-project
 
       - name: Compilar APK
         run: gradle -p android-project assembleDebug
 
-      - name: Salvar APK
+      - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
           name: VK-SENSI-APK
